@@ -936,6 +936,10 @@ const def=[
       {
         "n": "Muse",
         "u": "https://muse.ai/"
+      },
+      {
+        "n": "Grok",
+        "u": "https://grok.com/"
       }
     ]
   },
@@ -1053,6 +1057,15 @@ const def=[
   }
 ];
 let G=LS.get('groups',def),editing=false;
+// Add Grok to existing saved AI groups as well as the default bookmarks.
+{
+ const aiGroup=G.find(group=>/^ai$/i.test(group.n));
+ if(aiGroup&&!aiGroup.l.some(link=>link.u.replace(/\/$/,'')==='https://grok.com')){
+  aiGroup.l.push({n:'Grok',u:'https://grok.com/'});
+  LS.set('groups',G);
+ }
+}
+
 // Compare successive file defaults so local edits and deletions survive upgrades.
 {
   const priorDefaults = LS.get('bookmark-defaults', def);
