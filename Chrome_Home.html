@@ -1118,6 +1118,37 @@ if (!LS.get('bookmark-lightsail-v1',false) && Array.isArray(G)) {
  }
 }
 
+// Keep the Lightsail shortcut immediately after the existing AWS bookmark.
+if (!LS.get('bookmark-lightsail-order-v1',false) && Array.isArray(G)) {
+  const links=G.find(group=>/^wall$/i.test(group?.n))?.l;
+  if (Array.isArray(links)) {
+    const isLightsail=link=>{
+      if (/^(?:amazon\s+)?(?:aws\s+)?lightsail$/i.test(String(link?.n??'').trim())) return true;
+      try {
+        const {hostname,pathname}=new URL(link.u);
+        return hostname==='lightsail.aws.amazon.com'||(hostname==='aws.amazon.com'||hostname.endsWith('.console.aws.amazon.com'))&&/^\/lightsail(?:\/|$)/i.test(pathname);
+      } catch { return false; }
+    };
+    const isAWS=link=>{
+      if (isLightsail(link)) return false;
+      if (/^(?:amazon\s+)?aws\b|^amazon web services\b/i.test(String(link?.n??'').trim())) return true;
+      try {
+        const {hostname}=new URL(link.u);
+        return hostname==='aws.amazon.com'||hostname==='console.aws.amazon.com'||hostname.endsWith('.console.aws.amazon.com');
+      } catch { return false; }
+    };
+    const aws=links.find(isAWS), lightsail=links.find(isLightsail);
+    if (aws && lightsail) {
+      if (links.indexOf(lightsail)!==links.indexOf(aws)+1) {
+        links.splice(links.indexOf(lightsail),1);
+        links.splice(links.indexOf(aws)+1,0,lightsail);
+        LS.set('groups',G);
+      }
+      LS.set('bookmark-lightsail-order-v1',true);
+    }
+  }
+}
+
 const save=()=>{LS.set('groups',G);draw()};
 const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
 function norm(u){u=u.trim();if(!u)return null;if(!/^https?:\/\//i.test(u))u='https://'+u;try{new URL(u);return u}catch(e){alert('网址格式不正确');return null}}
