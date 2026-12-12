@@ -997,6 +997,10 @@ const def=[
     "n": "Wall",
     "l": [
       {
+        "n": "Lightsail",
+        "u": "https://lightsail.aws.amazon.com/"
+      },
+      {
         "n": "赛博esim",
         "u": "https://shenqi.uk/#cards"
       },
@@ -1057,6 +1061,21 @@ const def=[
   }
 ];
 let G=LS.get('groups',def),editing=false;
+// Add the Wall bookmark once without replacing saved groups or undoing later edits.
+if (!LS.get('bookmark-lightsail-v1',false) && Array.isArray(G)) {
+  const wallGroup=G.find(group=>/^wall$/i.test(group?.n));
+  if (wallGroup && Array.isArray(wallGroup.l)) {
+    const exists=wallGroup.l.some(link=>{
+      try { const host=new URL(link.u).hostname; return host==='lightsail.aws.amazon.com' || host==='aws.amazon.com' && /^\/lightsail(?:\/|$)/.test(new URL(link.u).pathname) || host.endsWith('.console.aws.amazon.com') && /^\/lightsail(?:\/|$)/.test(new URL(link.u).pathname); }
+      catch { return false; }
+    });
+    if (!exists) {
+      wallGroup.l.push({n:'Lightsail',u:'https://lightsail.aws.amazon.com/'});
+      LS.set('groups',G);
+    }
+    LS.set('bookmark-lightsail-v1',true);
+  }
+}
 // Add Grok to existing saved AI groups as well as the default bookmarks.
 {
  const aiGroup=G.find(group=>/^ai$/i.test(group.n));
