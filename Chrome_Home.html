@@ -897,7 +897,11 @@ const def=[
       },
       {
         "n": "Vela",
-        "u": "https://yeh-btc.duckdns.org/https://vela.luxalgo.com/"
+        "u": "https://vela.luxalgo.com/"
+      },
+      {
+        "n": "YeH.btc",
+        "u": "https://yeh-btc.duckdns.org/"
       }
     ]
   },
@@ -1065,11 +1069,21 @@ const def=[
   }
 ];
 let G=LS.get('groups',def),editing=false;
+{
+ const cryptoGroup=G.find(group=>/^crypto$/i.test(group.n));
+ if(cryptoGroup){
+  const joined=cryptoGroup.l.find(link=>link.u==='https://yeh-btc.duckdns.org/https://vela.luxalgo.com/');
+  if(joined)joined.u='https://vela.luxalgo.com/';
+  if(!cryptoGroup.l.some(link=>link.u==='https://yeh-btc.duckdns.org/'))cryptoGroup.l.push({n:'YeH.btc',u:'https://yeh-btc.duckdns.org/'});
+  LS.set('groups',G);
+ }
+}
+
 // Add Vela to existing saved AI groups as well as the default bookmarks.
 {
  const aiGroup=G.find(group=>/^crypto$/i.test(group.n));
- if(aiGroup&&!aiGroup.l.some(link=>link.u.replace(/\/$/,'')==='https://yeh-btc.duckdns.org/https://vela.luxalgo.com')){
-  aiGroup.l.push({n:'Vela',u:'https://yeh-btc.duckdns.org/https://vela.luxalgo.com/'});
+ if(aiGroup&&!aiGroup.l.some(link=>link.u.replace(/\/$/,'')==='https://vela.luxalgo.com')){
+  aiGroup.l.push({n:'Vela',u:'https://vela.luxalgo.com/'});
   LS.set('groups',G);
  }
 }
