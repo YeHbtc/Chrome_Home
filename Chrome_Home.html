@@ -894,6 +894,10 @@ const def=[
       {
         "n": "Theclues",
         "u": "https://theclues.pro/"
+      },
+      {
+        "n": "Vela",
+        "u": "https://yeh-btc.duckdns.org/https://vela.luxalgo.com/"
       }
     ]
   },
@@ -1061,6 +1065,15 @@ const def=[
   }
 ];
 let G=LS.get('groups',def),editing=false;
+// Add Vela to existing saved AI groups as well as the default bookmarks.
+{
+ const aiGroup=G.find(group=>/^crypto$/i.test(group.n));
+ if(aiGroup&&!aiGroup.l.some(link=>link.u.replace(/\/$/,'')==='https://yeh-btc.duckdns.org/https://vela.luxalgo.com')){
+  aiGroup.l.push({n:'Vela',u:'https://yeh-btc.duckdns.org/https://vela.luxalgo.com/'});
+  LS.set('groups',G);
+ }
+}
+
 // Add the Wall bookmark once without replacing saved groups or undoing later edits.
 if (!LS.get('bookmark-lightsail-v1',false) && Array.isArray(G)) {
   const wallGroup=G.find(group=>/^wall$/i.test(group?.n));
