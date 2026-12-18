@@ -656,6 +656,35 @@ dialog form,#settings label,.actions,#matches a{display:flex;align-items:center;
 #xr-ip{cursor:pointer;overflow-wrap:anywhere}.range[hidden]{display:none}.range{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;margin:6px 0}.range i{position:relative;flex:1;height:4px;border-radius:5px;background:linear-gradient(90deg,var(--dn),#aaa,var(--up))}.range i:after{content:'';position:absolute;left:var(--pos);top:50%;transform:translate(-50%,-50%);width:8px;height:8px;background:var(--ink);border:2px solid rgb(var(--pane));border-radius:50%}
 #coins .alertRate{color:#ee9215;background:#ef98221a;border-radius:6px;padding:2px 4px}
 .period-cell time{font-variant-numeric:tabular-nums;font-size:clamp(9px,.75vw,11px)}
+
+/* Fit the desktop dashboard without clipping overflow. */
+@media(min-width:1001px){
+ body{display:flow-root;min-height:0;padding:8px 14px}
+ .menubar{margin:0;min-height:60px;padding:7px 16px;border-radius:18px;gap:14px;grid-template-columns:auto minmax(0,1fr) auto}
+ .who{font-size:21px;gap:11px;line-height:1.15}.who img{width:44px;height:44px}
+ #motto{grid-area:auto;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .tm .head-date{gap:2px;padding-right:14px}.head-date .c1{flex-direction:row;align-items:baseline;gap:8px}
+ .head-date #dt{font-size:17px}.head-date #lunar{font-size:13px}.tm b{font-size:30px}.tm,.sys{gap:14px}
+ body .cols{margin:10px 0 0;padding:0;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;min-height:0}
+ .cols .rcol{gap:10px;align-content:start;grid-template-rows:auto}
+ #bm{position:relative;top:auto;min-height:0}
+ #bm>.tb,#coins .tb,#networkPanel>.tb{padding:6px 14px;min-height:36px;height:auto}
+ #bm>.wb{padding:10px 14px 14px}
+ #bm .bmcols>div:first-child{padding-right:10px}#bm .bmcols>div:last-child{padding-left:10px}
+ #bm .grp{margin-bottom:11px}#bm .grp:last-child{margin-bottom:0}
+ #bm .gh{margin-bottom:5px;line-height:17px}
+ #bm .items{gap:7px 4px;grid-template-columns:repeat(auto-fill,minmax(calc(var(--tile) + 3px),1fr))}
+ #bm .it a{gap:4px}#bm .it .n{line-height:16px;max-width:calc(var(--tile) + 3px)}
+ .cols .btn{padding:3px 9px}.spot.win{min-height:40px;padding:1px 14px}.spot input{padding:6px}
+ #coins{gap:10px}#coins .wb{padding:4px 14px 10px}#coins .px{font-size:clamp(31px,2.3vw,44px);line-height:1.15}
+ #coins .fr{padding:5px 10px;margin-top:6px}#coins .period-changes{margin-top:8px;padding-top:8px;gap:5px}
+ #coins .period-cell{padding:5px 2px;gap:2px}#coins .period-caption{margin:0}
+ #networkPanel>.wb{padding:6px 14px 9px}.xr-report-top{gap:12px;margin:0;padding-bottom:2px}
+ .xr-info .xr-meta,.xr-info .xr-summary,.xr-info .xr-hint{margin:3px 0;line-height:1.4}
+ #networkPanel .xr-details{padding-top:5px;margin-top:5px}
+ #wdock{right:16px;bottom:10px}#wbtn[aria-expanded=false]{display:none}
+}
+@media(min-width:1001px) and (max-width:1300px){#bm .bmcols>div{padding:0!important}}
 </style></head>
 <body>
 <div id="bg"></div><div id="shade"></div>
@@ -689,20 +718,7 @@ dialog form,#settings label,.actions,#matches a{display:flex;align-items:center;
       <input name="q" type="search" placeholder="在 Google 上搜索或输入网址" autocomplete="off" autofocus>
     </form>
     <div class="two" id="coins"></div>
-    <section class="win" id="dataHealth">
-      <div class="tb"><div></div><div class="tt">数据连接状态</div><div class="ta"><span class="chip" id="healthUpdated">等待首次检查</span></div></div>
-      <div class="wb"><div class="health-items">
-        <span class="health-item" id="health-okx"><i class="health-dot"></i>OKX 行情 <b>等待</b></span>
-      </div><div class="note">绿色表示最近一次请求成功；失败时保留上次有效值，但会显示为可能过期。</div></div>
-    </section>
-    <div class="three">
-      <section class="win">
-        <div class="tb"><div></div><div class="tt">恐慌与贪婪指数</div><div></div></div>
-        <div class="wb fg"><svg viewBox="0 0 200 112" id="gauge" aria-hidden="true"></svg>
-          <div class="num" id="fgn">--</div><div class="cls" id="fgc">加载中</div><small id="fgy"></small></div>
-      </section>
 
-    </div>
 </div>
 </div>
 
@@ -1406,24 +1422,13 @@ async function loadMarketCoin(c,instId,digits){
   }else console.warn('OKX '+c+' 资金费率接口暂不可用：',results[1].reason);
   return {ticker:tickerOK,funding:fundingOK};
 }
-function setHealth(id,label,state){
-  const el=$(id);if(!el)return;
-  el.classList.remove('ok','warn','bad');el.classList.add(state||'warn');
-  const b=el.querySelector('b');if(b)b.textContent=label;
-}
-function healthTime(){set('healthUpdated','检查于 '+timeHMS(new Date()))}
 let marketLoading=false;
 async function refreshMarket(){
   if(document.hidden)return;
   if(marketLoading)return;marketLoading=true;
   try{
-    const results=await Promise.all(COINS.map(([c,instId,ic,col,d])=>loadMarketCoin(c,instId,d)));
-    const tickerOk=results.filter(x=>x&&x.ticker).length;
-    const fundingOk=results.filter(x=>x&&x.funding).length;
-    setHealth('health-okx',tickerOk===2&&fundingOk===2?'行情与资金费率正常':tickerOk>0?'部分可用':'请求失败',tickerOk===2&&fundingOk===2?'ok':tickerOk>0?'warn':'bad');
-    healthTime();
-  }catch(e){setHealth('health-okx','请求失败','bad');console.warn('OKX 行情刷新失败',e);healthTime()}
-  finally{marketLoading=false}
+    await Promise.all(COINS.map(([c,instId,ic,col,d])=>loadMarketCoin(c,instId,d)));
+  }catch(e){console.warn('OKX 行情刷新失败',e)}finally{marketLoading=false}
 }
 /* Funding settlement countdown */
 const nextFundingAt={};
@@ -1456,27 +1461,6 @@ document.addEventListener('visibilitychange', updateMarketRefreshSchedule);
 updateMarketRefreshSchedule();
 
 setInterval(()=>COINS.forEach(([c])=>updateQuoteAge(c)),1000);
-
-/* fear & greed */
-(function(){
-  const cols=['#ea3943','#ea8c00','#f3c623','#a3cf3a','#16c784'];
-  const pt=a=>[100+80*Math.cos(a*Math.PI/180),100-80*Math.sin(a*Math.PI/180)];
-  let h='';cols.forEach((c,i)=>{const a0=180-36*i-1.5,a1=180-36*(i+1)+1.5,p=pt(a0),q=pt(a1);
-    h+='<path d="M'+p[0].toFixed(1)+' '+p[1].toFixed(1)+' A80 80 0 0 1 '+q[0].toFixed(1)+' '+q[1].toFixed(1)+'" fill="none" stroke="'+c+'" stroke-width="14"/>'});
-  h+='<g id="needle" style="transition:transform .8s"><line x1="100" y1="100" x2="40" y2="100" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></g><circle cx="100" cy="100" r="7" fill="currentColor"/>';
-  $('gauge').innerHTML=h;$('needle').setAttribute('transform','rotate(0 100 100)');
-})();
-const FGC={'Extreme Fear':'极度恐惧','Fear':'恐惧','Neutral':'中性','Greed':'贪婪','Extreme Greed':'极度贪婪'};
-async function fg(){
-  try{const r=await fetch('https://api.alternative.me/fng/?limit=2').then(x=>x.json()),a=r.data[0],y=r.data[1],v=+a.value;
-    $('needle').setAttribute('transform','rotate('+v*1.8+' 100 100)');
-    set('fgn',v);set('fgc',FGC[a.value_classification]||a.value_classification);
-    $('fgc').style.color=v<25?'#ea3943':v<45?'#ea8c00':v<55?'':v<75?'#7fb82a':'#16c784';
-    if(y)set('fgy','昨日 '+y.value+'（'+(FGC[y.value_classification]||y.value_classification)+'）');
-  }catch(e){set('fgc','加载失败')}
-}
-fg();setInterval(fg,600000);
-
 
 /* backup / restore */
 (function(){
@@ -1516,11 +1500,6 @@ fg();setInterval(fg,600000);
   });
 })();
 </script>
-<script>
-// Position secondary status widgets below the market cards.
-(()=>{const r=document.querySelector('.rcol'), group=r.querySelector('.three'), fear=group.children[0];fear.id='fearPanel';r.append(document.getElementById('dataHealth'),fear);group.remove();})();
-</script>
-
 <script>
 (()=>{
  const panel=document.createElement('section');panel.id='networkPanel';panel.className='win ipx-report';
@@ -1645,6 +1624,33 @@ document.addEventListener('keydown',e=>{
  if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(!field||e.target.matches('.spot input')&&!e.target.value)){e.preventDefault();$('findBm').click()}
  if(!field&&(e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();restoreAt(0)}
 });
+})();
+</script><script>
+(()=>{
+ const desktop=matchMedia('(min-width:1001px)'),bm=document.getElementById('bm'),right=document.querySelector('.rcol');
+ let frame;
+ function fit(){
+  frame=0;
+  bm.style.removeProperty('--tile');right.style.removeProperty('zoom');
+  if(!desktop.matches)return;
+  const room=window.innerHeight-bm.getBoundingClientRect().top-10;
+  if(room<380)return;
+  const icon=bm.querySelector('.ic');
+  if(icon&&!bm.classList.contains('edit')){
+   for(let n=icon.offsetWidth-2;n>=48&&bm.offsetHeight>room;n-=2)bm.style.setProperty('--tile',n+'px');
+  }
+  if(!right.querySelector('details[open]')&&right.offsetHeight>room)
+   right.style.zoom=Math.max(.8,Math.floor(100*room/right.offsetHeight)/100);
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(fit)}
+ window.addEventListener('resize',schedule);
+ window.addEventListener('load',schedule);
+ document.fonts.ready.then(schedule);
+ document.getElementById('size').addEventListener('change',schedule);
+ right.addEventListener('toggle',schedule,true);
+ const observer=new MutationObserver(schedule);
+ for(const node of bm.querySelectorAll('.bmcols>div'))observer.observe(node,{childList:true}); const changes=new MutationObserver(schedule); for(const node of right.querySelectorAll('#xr-status,.period-caption'))changes.observe(node,{childList:true});
+ schedule();
 })();
 </script></body>
 </html>
