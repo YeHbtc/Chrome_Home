@@ -900,7 +900,7 @@ const def=[
         "u": "https://vela.luxalgo.com/"
       },
       {
-        "n": "YeH.btc",
+        "n": "Theclues控制台",
         "u": "https://yeh-btc.duckdns.org/"
       }
     ]
@@ -1072,9 +1072,10 @@ let G=LS.get('groups',def),editing=false;
 {
  const cryptoGroup=G.find(group=>/^crypto$/i.test(group.n));
  if(cryptoGroup){
+  for(const link of cryptoGroup.l){if(link.u==='https://yeh-btc.duckdns.org/')link.n='Theclues控制台';}
   const joined=cryptoGroup.l.find(link=>link.u==='https://yeh-btc.duckdns.org/https://vela.luxalgo.com/');
   if(joined)joined.u='https://vela.luxalgo.com/';
-  if(!cryptoGroup.l.some(link=>link.u==='https://yeh-btc.duckdns.org/'))cryptoGroup.l.push({n:'YeH.btc',u:'https://yeh-btc.duckdns.org/'});
+  if(!cryptoGroup.l.some(link=>link.u==='https://yeh-btc.duckdns.org/'))cryptoGroup.l.push({n:'Theclues控制台',u:'https://yeh-btc.duckdns.org/'});
   LS.set('groups',G);
  }
 }
